@@ -21,6 +21,21 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
-  await app.listen(3000);
+  const port = process.env.PORT || 3000;
+
+  try {
+    await app.listen(port);
+    console.log(`\n✅ Backend rodando em http://localhost:${port}\n`);
+  } catch (error: any) {
+    if (error.code === 'EADDRINUSE') {
+      console.error(`\n❌ ERRO: Porta ${port} já está em uso!`);
+      console.error(`\nSOLUÇÃO: Execute um desses comandos:\n`);
+      console.error(`  1. Parar tudo: Ctrl+C`);
+      console.error(`  2. Usar porta alternativa: PORT=3001 npm run start:dev\n`);
+      process.exit(1);
+    }
+    throw error;
+  }
 }
+
 bootstrap();
