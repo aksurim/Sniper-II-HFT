@@ -23,6 +23,10 @@ export class AuthService {
     const payload = { email: user.email, sub: user.id, isActive: user.isActive };
     return {
       access_token: this.jwtService.sign(payload),
+      user: {
+        id: user.id,
+        email: user.email,
+      },
     };
   }
 }
