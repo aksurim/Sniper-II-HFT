@@ -33,6 +33,7 @@
   - [x] Integração com WatcherService.
 
 ## Fase 5: Frontend e Dashboard
+
 - [x] Criar Tela de Login e Autenticação.
 - [x] Desenvolver Dashboard Principal com Logs em Tempo Real (WebSocket preparado).
 - [x] Criar Painel de Configuração de API e Baleias (estrutura criada).

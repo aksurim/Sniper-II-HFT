@@ -20,7 +20,7 @@ export interface LoginResponse {
 
 // ============= LOGS =============
 export interface LogEntry {
-  type: 'ANALYSIS' | 'ABORT' | 'SUCCESS' | 'CRITICAL' | 'INFO';
+  type: 'ANALYSIS' | 'ABORT' | 'SUCCESS' | 'CRITICAL' | 'INFO' | 'CANCEL';
   color: string; // #06777F ou #FB4629 ou outros
   message: string;
   timestamp: string; // ISO 8601
