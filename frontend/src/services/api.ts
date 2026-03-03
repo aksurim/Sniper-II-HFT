@@ -98,6 +98,78 @@ class ApiClient {
     return localStorage.getItem('access_token');
   }
 
+  // ============= BOT CONFIG (API KEYS) =============
+  async saveBotConfig(config: {
+    polymarketApiKey: string;
+    polymarketSecret: string;
+    passphrase: string;
+    proxyUrl?: string;
+  }): Promise<{ message: string }> {
+    const response = await this.client.post<{ message: string }>(
+      '/bot-config',
+      config
+    );
+    return response.data;
+  }
+
+  async getBotConfig(): Promise<any> {
+    const response = await this.client.get<any>('/bot-config');
+    return response.data;
+  }
+
+  async deleteBotConfig(): Promise<{ message: string }> {
+    const response = await this.client.delete<{ message: string }>(
+      '/bot-config'
+    );
+    return response.data;
+  }
+
+  // ============= WHALES (BALEIAS) =============
+  async createWhale(whale: {
+    address: string;
+    name: string;
+    maxSharePrice: number;
+    marketAgeLimitSec: number;
+    betAmount: number;
+    targetProfitPct: number;
+    stopLossTimeout: number;
+    allowedAssets: string;
+    isEnabled: boolean;
+  }): Promise<any> {
+    const response = await this.client.post<any>('/whales', whale);
+    return response.data;
+  }
+
+  async getWhales(): Promise<any[]> {
+    const response = await this.client.get<any[]>('/whales');
+    return response.data;
+  }
+
+  async getWhale(id: number): Promise<any> {
+    const response = await this.client.get<any>(`/whales/${id}`);
+    return response.data;
+  }
+
+  async updateWhale(id: number, whale: Partial<any>): Promise<any> {
+    const response = await this.client.patch<any>(`/whales/${id}`, whale);
+    return response.data;
+  }
+
+  async deleteWhale(id: number): Promise<{ message: string }> {
+    const response = await this.client.delete<{ message: string }>(
+      `/whales/${id}`
+    );
+    return response.data;
+  }
+
+  // ============= ADMIN =============
+  async killSwitch(): Promise<{ success: boolean; message: string }> {
+    const response = await this.client.post<{ success: boolean; message: string }>(
+      '/api/admin/kill-switch'
+    );
+    return response.data;
+  }
+
   removeToken(): void {
     localStorage.removeItem('access_token');
   }
