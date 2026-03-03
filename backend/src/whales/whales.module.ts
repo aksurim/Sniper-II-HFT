@@ -5,5 +5,6 @@ import { WhalesController } from './whales.controller';
 @Module({
   controllers: [WhalesController],
   providers: [WhalesService],
+  exports: [WhalesService],
 })
 export class WhalesModule {}
