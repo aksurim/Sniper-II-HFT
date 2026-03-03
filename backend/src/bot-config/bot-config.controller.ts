@@ -5,7 +5,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ActiveGuard } from '../auth/active.guard';
 
 @UseGuards(JwtAuthGuard, ActiveGuard)
-@Controller('bot-config')
+@Controller('api/bot-config')
 export class BotConfigController {
   constructor(private readonly botConfigService: BotConfigService) {}
 

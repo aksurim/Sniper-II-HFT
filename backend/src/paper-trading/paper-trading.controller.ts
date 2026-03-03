@@ -2,7 +2,7 @@ import { Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { PaperTradingService } from './paper-trading.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
-@Controller('paper-trading')
+@Controller('api/paper-trading')
 @UseGuards(JwtAuthGuard)
 export class PaperTradingController {
   constructor(private paperTradingService: PaperTradingService) {}

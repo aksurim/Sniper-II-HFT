@@ -6,7 +6,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ActiveGuard } from '../auth/active.guard';
 
 @UseGuards(JwtAuthGuard, ActiveGuard)
-@Controller('whales')
+@Controller('api/whales')
 export class WhalesController {
   constructor(private readonly whalesService: WhalesService) {}
 
