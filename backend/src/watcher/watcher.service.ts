@@ -5,6 +5,11 @@ import { WebSocket } from 'ws';
 import { Whale } from '@prisma/client';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
+import { ExecutionService } from '../execution/execution.service';
+import { ExitStrategyService } from '../exit-strategy/exit-strategy.service';
+import { PriceTrackerService } from '../technical-analysis/price-tracker.service';
+import { ExecutionDecisionEngine } from '../technical-analysis/execution-decision.engine';
+import { PaperTradingService } from '../paper-trading/paper-trading.service';
 
 @Injectable()
 export class WatcherService implements OnModuleInit, OnModuleDestroy {
@@ -20,6 +25,11 @@ export class WatcherService implements OnModuleInit, OnModuleDestroy {
     private whalesService: WhalesService,
     private botConfigService: BotConfigService,
     private readonly httpService: HttpService,
+    private executionService: ExecutionService,
+    private exitStrategyService: ExitStrategyService,
+    private priceTrackerService: PriceTrackerService,
+    private executionDecisionEngine: ExecutionDecisionEngine,
+    private paperTradingService: PaperTradingService,
   ) {}
 
   onModuleInit() {
@@ -108,49 +118,67 @@ export class WatcherService implements OnModuleInit, OnModuleDestroy {
 
   private async validateAndProcessTrade(trade: any, whale: Whale) {
     const marketId = trade.market_id;
-    this.logger.log(`[VALIDAÇÃO] Iniciando para o mercado: ${marketId}`);
+    const tradePrice = parseFloat(trade.price);
+    const currentAsset = trade.asset || 'UNKNOWN'; // Extrair o ativo da transação
+
+    this.logger.log(`[VALIDAÇÃO] Iniciando para o mercado: ${marketId} (Preço: ${tradePrice})`);
 
     try {
-      // 1. Validação de Preço (Fail-Fast)
-      const tradePrice = parseFloat(trade.price);
-      if (tradePrice > whale.maxSharePrice) {
-        this.logger.warn(`[CANCEL] Preço do trade (${tradePrice}) > Limite da baleia (${whale.maxSharePrice}). Operação abortada.`);
-        return;
-      }
-      this.logger.log(`[VALIDAÇÃO] Preço OK: ${tradePrice} <= ${whale.maxSharePrice}`);
-
-      // 2. Validação de Tempo
+      // Buscar dados do mercado da Polymarket
       const marketDataUrl = `${this.POLYMARKET_API_URL}/sampling-simplified-markets/${marketId}`;
       const response = await firstValueFrom(this.httpService.get(marketDataUrl));
       const marketData = response.data;
-      
+
+      // Calcular idade do mercado
       const marketStartTime = new Date(marketData.start_time_iso);
       const currentTime = new Date();
       const marketAgeSec = (currentTime.getTime() - marketStartTime.getTime()) / 1000;
 
-      if (marketAgeSec > whale.marketAgeLimitSec) {
-        this.logger.warn(`[CANCEL] Idade do mercado (${marketAgeSec}s) > Limite da baleia (${whale.marketAgeLimitSec}s). Operação abortada.`);
+      // Adicionar preço ao tracker (para análise técnica)
+      this.priceTrackerService.addPrice(tradePrice);
+
+      // Preparar dados para validação
+      const validationData = {
+        marketId,
+        marketAge: marketAgeSec,
+        currentPrice: tradePrice,
+        currentAsset,
+      };
+
+      // Executar os 4 pontos de controle
+      const decision = this.executionDecisionEngine.shouldExecuteTrade(whale, validationData);
+
+      // Log formatado para o Frontend
+      const logMessage = this.executionDecisionEngine.formatLogMessage(decision);
+      this.logger.log(
+        `[${logMessage.type}] ${logMessage.message} (Cor: ${logMessage.color})`,
+      );
+
+      if (!decision.shouldExecute) {
+        this.logger.warn(
+          `[REJECTED] Trade rejeitado pela validação: ${decision.reason}`,
+        );
         return;
       }
-      this.logger.log(`[VALIDAÇÃO] Tempo OK: ${marketAgeSec}s <= ${whale.marketAgeLimitSec}s`);
 
-      // 3. Se todas as validações passaram
-      this.logger.log(`[APROVADO] Trade validado com sucesso para a baleia ${whale.name}.`);
-      
-      // Próximo passo: Disparar a ordem de compra
-      this.executeTrade(trade, whale);
+      // Se passou em todos os pontos, executar a ordem
+      this.logger.log(
+        `[APPROVED] Trade aprovado para execução: ${whale.name} | Mercado: ${marketId}`,
+      );
 
+      const executedOrder = await this.executionService.executeOrder(
+        trade,
+        whale,
+        'buy',
+      );
+
+      if (executedOrder) {
+        this.exitStrategyService.monitorPosition(trade, whale, tradePrice);
+      }
     } catch (error) {
-      this.logger.error(`[ERRO DE VALIDAÇÃO] Falha ao buscar ou processar dados do mercado ${marketId}: ${error.message}`);
+      this.logger.error(
+        `[ERRO DE VALIDAÇÃO] Falha ao processar trade do mercado ${marketId}: ${error.message}`,
+      );
     }
-  }
-
-  private async executeTrade(trade: any, whale: Whale) {
-    this.logger.log(`[EXECUÇÃO] Preparando para executar a ordem de compra...`);
-    // Lógica de execução da ordem (Fase 4) será implementada aqui.
-    // 1. Buscar as credenciais do usuário (dono da baleia).
-    // 2. Montar e assinar a ordem de compra.
-    // 3. Enviar a ordem para a API da Polymarket (POST /orders).
-    // 4. Se sucesso, iniciar o ExitStrategyService.
   }
 }

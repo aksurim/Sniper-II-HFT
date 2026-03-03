@@ -2,18 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: #1a202c; /* Dark mode background */
-  color: #e2e8f0; /* Light text */
+@layer base {
+  :root {
+    --primary: #06777F;
+    --secondary: #FB4629;
+    --accent: #DAF043;
+  }
+
+  body {
+    @apply bg-gradient-to-br from-[#0F1419] via-[#1A1F2E] to-[#0F1419] text-white font-['Inter'];
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-[#1A1F2E]/50 backdrop-blur-md border border-[#06777F]/20;
+  }
+
+  .btn-primary {
+    @apply px-4 py-2 bg-gradient-to-r from-[#06777F] to-[#FB4629] text-white font-semibold rounded-lg hover:shadow-lg transition-all disabled:opacity-50;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1A1F2E;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #06777F;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #055f67;
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
+
+
