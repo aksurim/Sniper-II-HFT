@@ -14,9 +14,9 @@
 - [x] Implementar CRUD de Baleias (`WhaleService`).
 
 ## Fase 3: Motor de Monitoramento (Watcher)
-- [ ] Implementar serviço de WebSocket para monitorar endereços de baleias.
-- [ ] Implementar lógica de filtro de entrada (Tempo de Mercado e Preço Máximo).
-- [ ] Integrar com API da Polymarket para dados de mercado em tempo real.
+- [x] Implementar serviço de WebSocket para monitorar endereços de baleias.
+- [x] Implementar lógica de filtro de entrada (Tempo de Mercado e Preço Máximo).
+- [x] Integrar com API da Polymarket para dados de mercado em tempo real.
 
 ## Fase 4: Motor de Execução e Saída
 - [ ] Implementar `ExitStrategyService` para monitoramento de lucro e timeout.
@@ -37,3 +37,8 @@
 ## Fase 7: Deploy e Documentação Final
 - [ ] Preparar scripts de deploy (Docker/PM2).
 - [ ] Finalizar documentação técnica e manual do usuário.
+- [ ] **Marketing**: Criar README.md vendedor (Copywriting, Badges, Screenshots).
+
+## Fase 8: Analytics e Inteligência
+- [ ] Implementar histórico de transações por baleia (Placar de Ganhos/Perdas).
+- [ ] Sugerir automaticamente baleias com melhor performance.

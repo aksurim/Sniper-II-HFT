@@ -1,5 +1,12 @@
 # Change Log
 
+## [2024-05-23] Fase 3: Motor de Monitoramento
+- Implementado `WatcherService` com conexão WebSocket à Polymarket.
+- Adicionado cache local de baleias ativas para performance.
+- Implementada lógica de subscrição ao canal de "trades".
+- Implementada lógica de validação de trades (Filtros de Preço e Tempo).
+- Integrado `HttpModule` para chamadas à API REST da Polymarket.
+
 ## [2024-05-23] Fase 2: Configuração do Bot
 - Implementado CRUD completo para `BotConfig`.
 - Criado `BotConfigModule`, `BotConfigService` e `BotConfigController`.

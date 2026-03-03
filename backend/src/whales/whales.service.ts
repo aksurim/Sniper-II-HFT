@@ -22,6 +22,14 @@ export class WhalesService {
     });
   }
 
+  // Novo método para o Watcher buscar todas as baleias ativas do sistema
+  async findAllActive() {
+    return this.prisma.whale.findMany({
+      where: { isEnabled: true },
+      include: { user: true }, // Inclui dados do usuário para verificar licença/config
+    });
+  }
+
   async findOne(id: number, userId: number) {
     return this.prisma.whale.findFirst({
       where: { id, userId },
@@ -29,7 +37,6 @@ export class WhalesService {
   }
 
   async update(id: number, userId: number, updateWhaleDto: UpdateWhaleDto) {
-    // Primeiro verifica se a baleia pertence ao usuário
     const whale = await this.prisma.whale.findFirst({
       where: { id, userId },
     });
@@ -45,7 +52,6 @@ export class WhalesService {
   }
 
   async remove(id: number, userId: number) {
-    // Primeiro verifica se a baleia pertence ao usuário
     const whale = await this.prisma.whale.findFirst({
       where: { id, userId },
     });
