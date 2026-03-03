@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               Int       @id @default(autoincrement())
+  email            String    @unique
+  password         String
+  isActive         Boolean   @default(true) // Kill Switch Administrativo (Licença)
+  licenseExpiredAt DateTime?
+  config           BotConfig?
+  whales           Whale[]
+  logs             Log[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model BotConfig {
+  id                Int     @id @default(autoincrement())
+  userId            Int     @unique
+  user              User    @relation(fields: [userId], references: [id])
+  polymarketApiKey  String  // API Key do Usuário
+  polymarketSecret  String  // API Secret
+  passphrase        String  // Passphrase da API
+  proxyUrl          String? // Opcional: Rotação de IP
+}
+
+model Whale {
+  id                 Int      @id @default(autoincrement())
+  userId             Int
+  user               User     @relation(fields: [userId], references: [id])
+  address            String   // Endereço da carteira alvo (0x...)
+  name               String?  // Apelido (ex: "Baleia Trump")
+  maxSharePrice      Float    @default(0.35) // Filtro: Preço máximo de entrada (cents)
+  marketAgeLimitSec  Int      @default(60)   // Filtro: Idade máxima do mercado (segundos)
+  betAmount          Float    // Valor da aposta fixa por operação (USDC)
+  targetProfitPct    Float    // Trigger de Venda: % de Lucro alvo
+  stopLossTimeout    Int      @default(30)   // Trigger de Venda: Tempo máximo de hold (segundos)
+  allowedAssets      String   // Filtro: Whitelist de ativos (ex: "BTC,ETH,TRUMP")
+  isEnabled          Boolean  @default(true) // Toggle individual por baleia
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Log {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  message   String   @db.Text
+  type      String   // Enum: 'INFO', 'SUCCESS', 'CANCEL', 'CRITICAL'
+  metadata  Json?    // Dados técnicos adicionais (ex: txHash, latency)
+  createdAt DateTime @default(now())
+}
